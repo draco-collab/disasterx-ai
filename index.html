@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DISASTERX AI — NavIC Disaster Assessment &amp; Emergency Response Command Centre</title>
+    <meta
+      name="description"
+      content="Agentic AI-powered disaster assessment, NavIC (IRNSS) UAV georeferencing, and emergency response command centre aligned with ISRO DMSP workflows."
+    />
+    <meta property="og:title" content="DISASTERX AI — Disaster Assessment Command Centre" />
+    <meta
+      property="og:description"
+      content="Offline-ready tactical command centre for multi-temporal imagery comparison, AI edge vision, live UAV georeferencing, GIS mapping, and 5-agent emergency response planning."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app-shell" id="appShell">
+      <!-- Mobile sidebar backdrop -->
+      <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+      <!-- Fixed Left Sidebar Navigation -->
+      <aside class="sidebar" id="sidebar" aria-label="Primary Command Navigation">
+        <div class="sidebar-brand">
+          <div class="brand-mark" aria-hidden="true">
+            <i data-lucide="radar"></i>
+          </div>
+          <div class="brand-copy">
+            <span class="brand-title">DISASTERX AI</span>
+            <span class="brand-sub">ISRO DMSP · NavIC (IRNSS)</span>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Main Navigation">
+          <div class="sidebar-tablist" role="tablist" aria-label="Command Views">
+          <button
+            type="button"
+            class="nav-item active"
+            data-view="overview"
+            role="tab"
+            aria-selected="true"
+            aria-controls="view-overview"
+          >
+            <i data-lucide="layout-dashboard" aria-hidden="true"></i>
+            <span>Command Overview</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-item"
+            data-view="ingestion"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-ingestion"
+          >
+            <i data-lucide="layers" aria-hidden="true"></i>
+            <span>Data Ingestion &amp; Multi-Temporal</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-item"
+            data-view="vision"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-vision"
+          >
+            <i data-lucide="scan-eye" aria-hidden="true"></i>
+            <span>AI Vision &amp; Video Lab</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-item"
+            data-view="gis"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-gis"
+          >
+            <i data-lucide="map-pinned" aria-hidden="true"></i>
+            <span>Georeferencing &amp; GIS Map</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-item"
+            data-view="agents"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-agents"
+          >
+            <i data-lucide="cpu" aria-hidden="true"></i>
+            <span>Agentic AI Pipeline</span>
+          </button>
+
+          <button
+            type="button"
+            class="nav-item"
+            data-view="response"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-response"
+          >
+            <i data-lucide="shield-alert" aria-hidden="true"></i>
+            <span>Response &amp; Export</span>
+          </button>
+          </div>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="footer-note-title">Offline NavIC Tactical Mode</div>
+          <p class="footer-note-body">
+            Zero external API keys required. Mission records persist locally in browser storage. Simulated NavIC telemetry &amp; AI outputs are explicitly labeled.
+          </p>
+        </div>
+      </aside>
+
+      <!-- Main Column: Top Status Bar + Active Workspace -->
+      <div class="workspace-frame">
+        <header class="topbar" role="banner">
+          <div class="topbar-left">
+            <button
+              type="button"
+              class="icon-btn mobile-menu-btn"
+              id="mobileMenuBtn"
+              aria-label="Toggle navigation sidebar"
+              aria-expanded="false"
+            >
+              <i data-lucide="menu" aria-hidden="true"></i>
+            </button>
+            <div class="topbar-status-strip" aria-label="Mission telemetry indicators">
+              <div class="status-metric">
+                <span class="status-key">NavIC</span>
+                <span class="status-val">ISRO-DMSP Aligned</span>
+              </div>
+              <span class="status-divider" aria-hidden="true">·</span>
+              <div class="status-metric">
+                <span class="status-key">Edge</span>
+                <span class="status-val" id="topEdgeStatus">Standby (Local Sim)</span>
+              </div>
+              <span class="status-divider" aria-hidden="true">·</span>
+              <div class="status-metric">
+                <span class="status-key">NavIC Error</span>
+                <span class="status-val mono" id="topGeorefValue">—</span>
+                <span class="status-tag" id="topGeorefBadge">IDLE</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              id="loadSampleBtn"
+              aria-label="Load Sample Flood Scenario"
+            >
+              <i data-lucide="zap" aria-hidden="true"></i>
+              <span>Load Sample Flood Scenario</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary btn-sm"
+              id="runDiagnosticsBtn"
+              aria-label="Run Self-Diagnostics unit and integration test suite"
+            >
+              <i data-lucide="activity" aria-hidden="true"></i>
+              <span>Run Self-Diagnostics</span>
+            </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              id="resetDataBtn"
+              aria-label="Reset Demo Data"
+            >
+              <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+              <span>Reset Demo Data</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Notification Banner (Accessible Live Region) -->
+        <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+
+        <!-- Main Scrollable Workspace -->
+        <main class="main-content" id="mainContent">
+          <!-- ==================== VIEW 1: COMMAND OVERVIEW ==================== -->
+          <section class="view-panel active" id="view-overview" role="tabpanel" aria-label="Command Overview">
+            <div class="view-header">
+              <div>
+                <h1 class="view-title">Command Overview</h1>
+                <p class="view-subtitle" id="overviewMissionSubtitle">
+                  Standby — Awaiting Mission Data Ingestion
+                </p>
+              </div>
+              <div class="view-header-meta">
+                <span class="meta-label">Data Provenance</span>
+                <span class="meta-value" id="overviewProvenance">Simulated &amp; User-Ingested Local State</span>
+              </div>
+            </div>
+
+            <!-- Empty state notice shown when no detections exist -->
+            <div class="empty-banner" id="overviewEmptyBanner">
+              <div class="empty-banner-content">
+                <h2 class="empty-banner-title">No Active Disaster Mission Loaded</h2>
+                <p class="empty-banner-text">
+                  Load the pre-configured Brahmaputra Flood Corridor scenario to inspect pre/post-disaster imagery, edge detections, live UAV georeferencing, interactive GIS layers, and the 5-agent response workflow, or upload your own mission media in Data Ingestion.
+                </p>
+              </div>
+              <div class="empty-banner-actions">
+                <button type="button" class="btn btn-primary" id="emptyLoadSampleBtn">
+                  <i data-lucide="zap" aria-hidden="true"></i>
+                  <span>Load Sample Flood Scenario</span>
+                </button>
+                <button type="button" class="btn btn-secondary" data-jump-view="ingestion">
+                  <i data-lucide="upload" aria-hidden="true"></i>
+                  <span>Upload Mission Files</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4-Column KPI Strip -->
+            <div class="kpi-grid" aria-label="Mission Key Indicators">
+              <article class="panel kpi-card">
+                <span class="kpi-label">Total Detections</span>
+                <div class="kpi-value-row">
+                  <span class="kpi-value mono" id="kpiTotalDetections">0</span>
+                  <span class="kpi-unit">objects</span>
+                </div>
+                <span class="kpi-foot" id="kpiClassBreakdown">0 Person · 0 Vehicle · 0 Building</span>
+              </article>
+
+              <article class="panel kpi-card">
+                <span class="kpi-label">Stranded Persons Flagged</span>
+                <div class="kpi-value-row">
+                  <span class="kpi-value mono tone-danger" id="kpiPersons">0</span>
+                  <span class="kpi-unit">high priority</span>
+                </div>
+                <span class="kpi-foot">Requires immediate swift-water triage</span>
+              </article>
+
+              <article class="panel kpi-card">
+                <span class="kpi-label">Severe Damage Markers</span>
+                <div class="kpi-value-row">
+                  <span class="kpi-value mono tone-orange" id="kpiSevere">0</span>
+                  <span class="kpi-unit">tier 4 assets</span>
+                </div>
+                <span class="kpi-foot" id="kpiModerateSummary">0 Moderate · 0 Low damage</span>
+              </article>
+
+              <article class="panel kpi-card">
+                <span class="kpi-label">NavIC Simulated Accuracy</span>
+                <div class="kpi-value-row">
+                  <span class="kpi-value mono tone-cyan" id="kpiGeorefError">—</span>
+                  <span class="kpi-unit" id="kpiGeorefTarget">target &le; 10.0m</span>
+                </div>
+                <span class="kpi-foot" id="kpiGsdSummary">GSD: — cm/px (NavIC Simulated)</span>
+              </article>
+            </div>
+
+            <!-- Charts Row (Module C: Damage Assessment & Analytics) -->
+            <div class="grid-two-col">
+              <section class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Damage Severity Distribution</h2>
+                    <p class="panel-desc">4-tier structural &amp; flood inundation classification across active detections</p>
+                  </div>
+                  <span class="meta-inline">4 Tiers · Dynamic</span>
+                </div>
+                <div class="chart-stage">
+                  <canvas id="damageDoughnutCanvas" data-testid="damage-doughnut-chart" aria-label="Damage severity distribution doughnut chart"></canvas>
+                </div>
+                <div class="damage-tier-strip" id="damageTierSummary"></div>
+              </section>
+
+              <section class="panel chart-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Sector Impact Breakdown</h2>
+                    <p class="panel-desc">Severe, moderate, and human exposure detections per operational sector</p>
+                  </div>
+                  <button type="button" class="btn-link" data-jump-view="agents">
+                    <span>Open 5-Agent Pipeline</span>
+                    <i data-lucide="arrow-right" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="chart-stage">
+                  <canvas id="sectorBarCanvas" data-testid="sector-bar-chart" aria-label="Sector impact bar chart"></canvas>
+                </div>
+              </section>
+            </div>
+
+            <!-- Active Georeferenced Detection Log -->
+            <section class="panel table-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">NavIC-Georeferenced Detection Telemetry Log</h2>
+                  <p class="panel-desc">Live synchronized object detections with simulated NavIC (IRNSS) coordinates and damage tiers</p>
+                </div>
+                <div class="panel-actions">
+                  <button type="button" class="btn btn-secondary btn-sm" data-jump-view="vision">
+                    <i data-lucide="scan-eye" aria-hidden="true"></i>
+                    <span>Inspect Vision Lab</span>
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" data-jump-view="gis">
+                    <i data-lucide="map-pinned" aria-hidden="true"></i>
+                    <span>View on GIS Map</span>
+                  </button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Class</th>
+                      <th class="num">Conf.</th>
+                      <th>Damage Tier</th>
+                      <th>Sector</th>
+                      <th class="num">Latitude</th>
+                      <th class="num">Longitude</th>
+                      <th class="num">Est. Error</th>
+                      <th>Provenance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overviewDetectionTbody">
+                    <tr>
+                      <td colspan="9" class="table-empty">No detections recorded. Click "Load Sample Flood Scenario" or upload mission files.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <!-- ==================== VIEW 2: DATA INGESTION & MULTI-TEMPORAL ==================== -->
+          <section class="view-panel" id="view-ingestion" role="tabpanel" aria-label="Data Ingestion and Multi-Temporal Comparison">
+            <div class="view-header">
+              <div>
+                <h1 class="view-title">Data Ingestion &amp; Multi-Temporal</h1>
+                <p class="view-subtitle">
+                  Ingest pre-disaster satellite baselines, post-disaster UAV imagery, drone patrol video, and geospatial CSV logs.
+                </p>
+              </div>
+              <div class="view-header-meta">
+                <button type="button" class="btn btn-secondary btn-sm" id="downloadSampleCsvBtn">
+                  <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+                  <span>Download Sample CSV Template</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4-Card File Uploaders Grid -->
+            <div class="upload-grid">
+              <article class="panel upload-card" data-upload-slot="preImage">
+                <div class="upload-head">
+                  <div>
+                    <h2 class="panel-title">1. Pre-Disaster Satellite Image</h2>
+                    <p class="panel-desc">Baseline optical reference (.png, .jpg, .webp)</p>
+                  </div>
+                  <span class="status-tag" id="preImageBadge">EMPTY</span>
+                </div>
+                <div class="upload-preview" id="preImagePreview">
+                  <span class="preview-placeholder">No reference image loaded</span>
+                </div>
+                <div class="upload-meta mono" id="preImageMeta">Awaiting file selection</div>
+                <label class="file-trigger btn btn-secondary btn-sm">
+                  <i data-lucide="upload" aria-hidden="true"></i>
+                  <span>Select Pre-Disaster Image</span>
+                  <input type="file" id="preImageInput" accept="image/*" class="sr-only" />
+                </label>
+              </article>
+
+              <article class="panel upload-card" data-upload-slot="postImage">
+                <div class="upload-head">
+                  <div>
+                    <h2 class="panel-title">2. Post-Disaster UAV Image</h2>
+                    <p class="panel-desc">Drone orthophoto for edge detection (.png, .jpg)</p>
+                  </div>
+                  <span class="status-tag" id="postImageBadge">EMPTY</span>
+                </div>
+                <div class="upload-preview" id="postImagePreview">
+                  <span class="preview-placeholder">No post-disaster UAV frame loaded</span>
+                </div>
+                <div class="upload-meta mono" id="postImageMeta">Awaiting file selection</div>
+                <label class="file-trigger btn btn-secondary btn-sm">
+                  <i data-lucide="upload" aria-hidden="true"></i>
+                  <span>Select Post-Disaster UAV Image</span>
+                  <input type="file" id="postImageInput" accept="image/*" class="sr-only" />
+                </label>
+              </article>
+
+              <article class="panel upload-card" data-upload-slot="uavVideo">
+                <div class="upload-head">
+                  <div>
+                    <h2 class="panel-title">3. UAV Patrol Video</h2>
+                    <p class="panel-desc">Full-motion drone feed (.mp4, .webm)</p>
+                  </div>
+                  <span class="status-tag" id="uavVideoBadge">EMPTY</span>
+                </div>
+                <div class="upload-preview" id="uavVideoPreview">
+                  <span class="preview-placeholder">No UAV video clip loaded</span>
+                </div>
+                <div class="upload-meta mono" id="uavVideoMeta">Awaiting .mp4 / .webm file</div>
+                <label class="file-trigger btn btn-secondary btn-sm">
+                  <i data-lucide="video" aria-hidden="true"></i>
+                  <span>Select UAV Video (.mp4 / .webm)</span>
+                  <input type="file" id="uavVideoInput" accept="video/mp4,video/webm,video/*" class="sr-only" />
+                </label>
+              </article>
+
+              <article class="panel upload-card" data-upload-slot="geoCsv">
+                <div class="upload-head">
+                  <div>
+                    <h2 class="panel-title">4. Geospatial CSV Records</h2>
+                    <p class="panel-desc">Structured detections with lat/lon columns (.csv)</p>
+                  </div>
+                  <span class="status-tag" id="geoCsvBadge">EMPTY</span>
+                </div>
+                <div class="upload-preview upload-preview-csv" id="geoCsvPreview">
+                  <span class="preview-placeholder">Columns: id, class, confidence, lat, lon, damage_tier, sector</span>
+                </div>
+                <div class="upload-meta mono" id="geoCsvMeta">Awaiting .csv file</div>
+                <label class="file-trigger btn btn-secondary btn-sm">
+                  <i data-lucide="file-up" aria-hidden="true"></i>
+                  <span>Import Geospatial CSV</span>
+                  <input type="file" id="geoCsvInput" accept=".csv,text/csv" class="sr-only" />
+                </label>
+              </article>
+            </div>
+
+            <!-- Interactive Before vs. After Comparison Slider -->
+            <section class="panel compare-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Multi-Temporal Before vs. After Comparison Slider</h2>
+                  <p class="panel-desc">
+                    Drag the split-screen slider to inspect flood inundation spread and structural change between Pre-Disaster Satellite and Post-Disaster UAV frames.
+                  </p>
+                </div>
+                <div class="compare-readout mono" id="compareSplitReadout">Split: 50%</div>
+              </div>
+
+              <div class="compare-stage" id="compareStage" data-testid="before-after-stage">
+                <canvas
+                  class="compare-layer"
+                  id="compareAfterCanvas"
+                  width="1280"
+                  height="720"
+                  aria-label="Post-disaster flooded UAV aerial scene"
+                ></canvas>
+                <div class="compare-before-clip" id="compareBeforeClip">
+                  <canvas
+                    class="compare-layer"
+                    id="compareBeforeCanvas"
+                    width="1280"
+                    height="720"
+                    aria-label="Pre-disaster satellite baseline aerial scene"
+                  ></canvas>
+                </div>
+                <div class="compare-divider" id="compareDivider" aria-hidden="true">
+                  <div class="compare-handle">
+                    <i data-lucide="move-horizontal" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="compare-label compare-label-left">Pre-Disaster Satellite</div>
+                <div class="compare-label compare-label-right">Post-Disaster Flooded UAV</div>
+              </div>
+
+              <div class="compare-controls">
+                <label for="compareRangeSlider" class="slider-label">
+                  <span>Pre-Disaster Reference</span>
+                  <span>Post-Disaster Flooded Scene</span>
+                </label>
+                <input
+                  type="range"
+                  id="compareRangeSlider"
+                  min="0"
+                  max="100"
+                  value="50"
+                  aria-label="Before and after disaster comparison slider"
+                />
+              </div>
+            </section>
+          </section>
+
+          <!-- ==================== VIEW 3: AI VISION & VIDEO LAB ==================== -->
+          <section class="view-panel" id="view-vision" role="tabpanel" aria-label="AI Vision and Video Lab">
+            <div class="view-header">
+              <div>
+                <h1 class="view-title">AI Vision &amp; Video Lab</h1>
+                <p class="view-subtitle">
+                  Interactive HTML5 detection overlay for aerial imagery and synchronized UAV video playback with simulated edge inference.
+                </p>
+              </div>
+              <div class="segmented-control" role="group" aria-label="Vision lab mode">
+                <button type="button" class="seg-btn active" id="visionModeImageBtn" data-vision-mode="image">
+                  <i data-lucide="image" aria-hidden="true"></i>
+                  <span>Aerial Image Lab</span>
+                </button>
+                <button type="button" class="seg-btn" id="visionModeVideoBtn" data-vision-mode="video">
+                  <i data-lucide="film" aria-hidden="true"></i>
+                  <span>UAV Video Lab</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="vision-workspace">
+              <!-- Left/Main Interactive Canvas Stage -->
+              <section class="panel vision-stage-panel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title" id="visionStageTitle">Aerial Detection Canvas</h2>
+                    <p class="panel-desc" id="visionStageSubtitle">
+                      Showing filtered bounding boxes with class labels and simulated confidence scores
+                    </p>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm" id="runEdgeInferenceBtn">
+                    <i data-lucide="cpu" aria-hidden="true"></i>
+                    <span>Run Simulated Edge Inference</span>
+                  </button>
+                </div>
+
+                <!-- Mode 1: Image Detection Canvas -->
+                <div class="canvas-viewport" id="visionImageViewport">
+                  <canvas
+                    id="visionImageCanvas"
+                    width="1280"
+                    height="720"
+                    data-testid="vision-image-canvas"
+                    aria-label="Annotated post-disaster aerial detection canvas"
+                  ></canvas>
+                </div>
+
+                <!-- Mode 2: Synchronized UAV Video + Transparent Overlay Canvas -->
+                <div class="video-viewport hidden" id="visionVideoViewport">
+                  <div class="video-stack">
+                    <video
+                      id="uavVideoElement"
+                      class="uav-video hidden"
+                      playsinline
+                      muted
+                      loop
+                    ></video>
+                    <canvas
+                      id="uavSyntheticVideoCanvas"
+                      class="uav-synthetic-canvas"
+                      width="1280"
+                      height="720"
+                      aria-label="Simulated UAV patrol aerial video stream"
+                    ></canvas>
+                    <canvas
+                      id="uavVideoOverlayCanvas"
+                      class="uav-overlay-canvas"
+                      width="1280"
+                      height="720"
+                      data-testid="vision-video-overlay-canvas"
+                      aria-label="Transparent UAV detection bounding boxes and NavIC HUD overlay"
+                    ></canvas>
+                  </div>
+                  <div class="video-transport">
+                    <button type="button" class="btn btn-secondary btn-sm" id="videoPlayPauseBtn">
+                      <i data-lucide="play" aria-hidden="true"></i>
+                      <span id="videoPlayPauseLabel">Play Patrol Feed</span>
+                    </button>
+                    <input
+                      type="range"
+                      id="videoScrubSlider"
+                      min="0"
+                      max="20"
+                      step="0.1"
+                      value="0"
+                      aria-label="UAV video timeline scrubber"
+                    />
+                    <span class="mono video-time" id="videoTimeReadout">00:00.0 / 00:20.0</span>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Right Control & Live Detection Inspector -->
+              <aside class="vision-controls-col">
+                <section class="panel control-card">
+                  <h2 class="panel-title">Detection Layer Controls</h2>
+
+                  <div class="class-toggle-list" id="classToggleList">
+                    <label class="class-toggle-row">
+                      <input type="checkbox" class="class-filter-cb" value="Person" checked />
+                      <span class="class-swatch" style="background: #ef4444"></span>
+                      <span class="class-name">Person</span>
+                      <span class="class-count mono" id="countClassPerson">0</span>
+                    </label>
+                    <label class="class-toggle-row">
+                      <input type="checkbox" class="class-filter-cb" value="Vehicle" checked />
+                      <span class="class-swatch" style="background: #f59e0b"></span>
+                      <span class="class-name">Vehicle</span>
+                      <span class="class-count mono" id="countClassVehicle">0</span>
+                    </label>
+                    <label class="class-toggle-row">
+                      <input type="checkbox" class="class-filter-cb" value="Building" checked />
+                      <span class="class-swatch" style="background: #00f0ff"></span>
+                      <span class="class-name">Building</span>
+                      <span class="class-count mono" id="countClassBuilding">0</span>
+                    </label>
+                    <label class="class-toggle-row">
+                      <input type="checkbox" class="class-filter-cb" value="Flood_Affected_Area" checked />
+                      <span class="class-swatch" style="background: #a855f7"></span>
+                      <span class="class-name">Flood_Affected_Area</span>
+                      <span class="class-count mono" id="countClassFlood">0</span>
+                    </label>
+                  </div>
+
+                  <div class="slider-group">
+                    <div class="slider-header">
+                      <label for="confidenceSlider">Confidence Threshold</label>
+                      <span class="mono tone-cyan" id="confidenceValueReadout">50%</span>
+                    </div>
+                    <input
+                      type="range"
+                      id="confidenceSlider"
+                      min="50"
+                      max="99"
+                      value="50"
+                      step="1"
+                    />
+                    <div class="slider-bounds mono">
+                      <span>50%</span>
+                      <span id="visibleCountReadout">0 / 0 visible</span>
+                      <span>99%</span>
+                    </div>
+                  </div>
+                </section>
+
+                <section class="panel detection-feed-card">
+                  <div class="panel-header">
+                    <h2 class="panel-title">Filtered Detection Feed</h2>
+                    <span class="meta-inline mono" id="feedCountLabel">0 items</span>
+                  </div>
+                  <div class="detection-feed-list" id="visionDetectionFeed">
+                    <p class="empty-inline">No detections match active filters.</p>
+                  </div>
+                </section>
+              </aside>
+            </div>
+          </section>
+
+          <!-- ==================== VIEW 4: GEOREFERENCING & GIS MAP ==================== -->
+          <section class="view-panel" id="view-gis" role="tabpanel" aria-label="NavIC Georeferencing and Interactive GIS Map">
+            <div class="view-header">
+              <div>
+                <h1 class="view-title">NavIC (IRNSS) Georeferencing &amp; Interactive GIS Map</h1>
+                <p class="view-subtitle">
+                  Live pinhole camera projection from NavIC (IRNSS) UAV telemetry with &le;10m positional accuracy verification.
+                </p>
+              </div>
+              <div class="view-header-meta">
+                <span class="meta-label">Positioning Datum</span>
+                <span class="meta-value mono">NavIC (IRNSS) · WGS-84 GSD</span>
+              </div>
+            </div>
+
+            <!-- Explicit NavIC Provenance Banner -->
+            <div class="navic-provenance-banner" role="note" aria-label="NavIC simulated telemetry notice">
+              <i data-lucide="satellite" aria-hidden="true"></i>
+              <span>
+                <strong>[SIMULATED NAVIC TELEMETRY — Compatible NavIC Hardware Receiver Required for Live Fix]</strong>
+                Live coordinates below drive real-time pinhole projection, Leaflet GIS markers, and NavIC exports.
+              </span>
+            </div>
+
+            <div class="gis-grid">
+              <!-- Left Column: Editable NavIC Telemetry Form + Accuracy Widget -->
+              <div class="gis-left-col">
+                <section class="panel telemetry-form-panel">
+                  <div class="panel-header">
+                    <div>
+                      <h2 class="panel-title">NavIC (IRNSS) UAV Telemetry &amp; Camera Intrinsics</h2>
+                      <p class="panel-desc">Edit any value to recalculate NavIC ground coordinates (debounced 150ms)</p>
+                    </div>
+                  </div>
+
+                  <form id="telemetryForm" class="telemetry-form" novalidate aria-label="NavIC UAV telemetry and camera intrinsics form">
+                    <fieldset class="form-group-block">
+                      <legend>NavIC (IRNSS) UAV Positioning</legend>
+                      <div class="field-row-3">
+                        <div class="field">
+                          <label for="telLat">NavIC Latitude (°N)</label>
+                          <input type="number" id="telLat" name="lat" min="-90" max="90" step="0.0001" aria-label="NavIC Latitude in degrees North" required />
+                        </div>
+                        <div class="field">
+                          <label for="telLon">NavIC Longitude (°E)</label>
+                          <input type="number" id="telLon" name="lon" min="-180" max="180" step="0.0001" aria-label="NavIC Longitude in degrees East" required />
+                        </div>
+                        <div class="field">
+                          <label for="telAlt">NavIC Ellipsoidal Alt (m)</label>
+                          <input type="number" id="telAlt" name="altitudeM" min="1" max="10000" step="5" aria-label="NavIC Ellipsoidal Altitude in meters" required />
+                        </div>
+                      </div>
+                      <div class="navic-ts-row">
+                        <div class="field" style="flex: 1;">
+                          <label for="telNavicTime">NavIC UTC/IST Fix Timestamp (ISO-8601)</label>
+                          <input type="text" id="telNavicTime" name="navicTimestamp" aria-label="NavIC UTC and IST fix timestamp" />
+                        </div>
+                        <button
+                          type="button"
+                          class="btn btn-secondary btn-sm"
+                          id="syncNavicTimeBtn"
+                          aria-label="Sync NavIC fix timestamp to current UTC and IST time"
+                        >
+                          <i data-lucide="clock" aria-hidden="true"></i>
+                          <span>Sync Now</span>
+                        </button>
+                      </div>
+                      <div class="navic-dual-time mono" id="navicUtcIstReadout">UTC / IST Fix: —</div>
+                    </fieldset>
+
+                    <fieldset class="form-group-block">
+                      <legend>Camera Orientation</legend>
+                      <div class="field-row-3">
+                        <div class="field">
+                          <label for="telYaw">Yaw (°)</label>
+                          <input type="number" id="telYaw" name="yawDeg" min="-180" max="360" step="1" aria-label="Camera yaw angle in degrees" required />
+                        </div>
+                        <div class="field">
+                          <label for="telPitch">Pitch (°)</label>
+                          <input type="number" id="telPitch" name="pitchDeg" min="-60" max="60" step="1" aria-label="Camera pitch angle in degrees" required />
+                        </div>
+                        <div class="field">
+                          <label for="telRoll">Roll (°)</label>
+                          <input type="number" id="telRoll" name="rollDeg" min="-60" max="60" step="1" aria-label="Camera roll angle in degrees" required />
+                        </div>
+                      </div>
+                    </fieldset>
+
+                    <fieldset class="form-group-block">
+                      <legend>Camera Intrinsics</legend>
+                      <div class="field-row-2">
+                        <div class="field">
+                          <label for="telFocal">Focal Length (mm)</label>
+                          <input type="number" id="telFocal" name="focalLengthMm" min="1" max="500" step="1" aria-label="Camera focal length in millimeters" required />
+                        </div>
+                        <div class="field">
+                          <label for="telSensor">Sensor Width (mm)</label>
+                          <input type="number" id="telSensor" name="sensorWidthMm" min="1" max="100" step="0.5" aria-label="Camera sensor width in millimeters" required />
+                        </div>
+                      </div>
+                      <div class="field-row-2">
+                        <div class="field">
+                          <label for="telResW">Image Width (px)</label>
+                          <input type="number" id="telResW" name="imageWidthPx" min="64" max="16384" step="64" aria-label="Image resolution width in pixels" required />
+                        </div>
+                        <div class="field">
+                          <label for="telResH">Image Height (px)</label>
+                          <input type="number" id="telResH" name="imageHeightPx" min="64" max="16384" step="32" aria-label="Image resolution height in pixels" required />
+                        </div>
+                      </div>
+                    </fieldset>
+                  </form>
+                </section>
+
+                <!-- Accuracy Verification Widget -->
+                <section class="panel accuracy-panel" id="accuracyWidget" aria-label="NavIC Positional Accuracy Benchmark">
+                  <div class="panel-header">
+                    <div>
+                      <h2 class="panel-title">NavIC Accuracy Verification Benchmark</h2>
+                      <p class="panel-desc">Simulated NavIC L5/S-band estimation vs. ISRO-DMSP &le;10.0m gate</p>
+                    </div>
+                    <span class="status-tag status-pass" id="georefGateBadge">PASS</span>
+                  </div>
+
+                  <div class="accuracy-hero">
+                    <div>
+                      <span class="kpi-label">Mean Positional Error</span>
+                      <div class="kpi-value-row">
+                        <span class="kpi-value mono" id="accuracyMeanValue">4.88</span>
+                        <span class="kpi-unit">meters (&le; 10.0m target)</span>
+                      </div>
+                    </div>
+                    <div class="accuracy-gsd">
+                      <span class="kpi-label">Computed GSD</span>
+                      <span class="mono accuracy-gsd-val" id="accuracyGsdValue">14.06 cm/px</span>
+                    </div>
+                  </div>
+
+                  <div class="accuracy-bar-track" aria-hidden="true">
+                    <div class="accuracy-bar-fill" id="accuracyBarFill" style="width: 44%"></div>
+                    <div class="accuracy-threshold-mark" title="10.0m Target Threshold"></div>
+                  </div>
+
+                  <div class="accuracy-breakdown mono" id="accuracyBreakdown"></div>
+                  <p class="sim-disclaimer">
+                    Simulated NavIC (IRNSS) telemetry estimation derived from NavIC L5/S-band SPS uncertainty, IMU attitude lever-arm, terrain relief displacement, and pinhole GSD quantization — compatible NavIC receiver hardware required for live fix.
+                  </p>
+                </section>
+              </div>
+
+              <!-- Right Column: Interactive Leaflet GIS Map -->
+              <section class="panel map-panel">
+                <div class="panel-header map-header">
+                  <div>
+                    <h2 class="panel-title">Interactive Tactical GIS Map</h2>
+                    <p class="panel-desc">Click any detection marker, flood polygon, road corridor, or medical facility for telemetry popups</p>
+                  </div>
+                  <div class="map-header-actions">
+                    <button type="button" class="btn btn-secondary btn-sm" id="recenterMapBtn">
+                      <i data-lucide="crosshair" aria-hidden="true"></i>
+                      <span>Recenter UAV</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="map-layer-bar" aria-label="GIS map layer toggles">
+                  <label class="layer-chip">
+                    <input type="checkbox" id="layerFlightPath" checked />
+                    <span>Flight Path</span>
+                  </label>
+                  <label class="layer-chip">
+                    <input type="checkbox" id="layerDetections" checked />
+                    <span>Detections</span>
+                  </label>
+                  <label class="layer-chip">
+                    <input type="checkbox" id="layerFloodZones" checked />
+                    <span>Flood Zones</span>
+                  </label>
+                  <label class="layer-chip">
+                    <input type="checkbox" id="layerRoads" checked />
+                    <span>Road Network</span>
+                  </label>
+                  <label class="layer-chip">
+                    <input type="checkbox" id="layerFacilities" checked />
+                    <span>Hospitals &amp; Shelters</span>
+                  </label>
+                  <label class="layer-chip layer-chip-right">
+                    <input type="checkbox" id="layerOsmToggle" />
+                    <span>Online OSM Tiles</span>
+                  </label>
+                </div>
+
+                <div
+                  id="gisMapContainer"
+                  class="gis-map-container"
+                  data-testid="leaflet-gis-map"
+                  aria-label="Interactive Leaflet GIS Map"
+                ></div>
+              </section>
+            </div>
+
+            <!-- Live Georeferenced Projection Table -->
+            <section class="panel table-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Live Pixel-to-NavIC Georeferencing Ledger</h2>
+                  <p class="panel-desc">Recalculates automatically whenever NavIC coordinates, attitude angles, or camera intrinsics change</p>
+                </div>
+                <span class="meta-inline mono" id="gisTableCount">0 records</span>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Class</th>
+                      <th class="num">BBox Center (u, v px)</th>
+                      <th class="num">NavIC Lat</th>
+                      <th class="num">NavIC Lon</th>
+                      <th class="num">Est. Error (m)</th>
+                      <th>Sector</th>
+                    </tr>
+                  </thead>
+                  <tbody id="gisLedgerTbody">
+                    <tr>
+                      <td colspan="7" class="table-empty">Load a scenario or import CSV records to compute projected NavIC ground coordinates.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <!-- ==================== VIEW 5: AGENTIC AI PIPELINE ==================== -->
+          <section class="view-panel" id="view-agents" role="tabpanel" aria-label="5-Agent Collaborative Control Centre">
+            <div class="view-header">
+              <div>
+                <h1 class="view-title">5-Agent Collaborative Control Centre</h1>
+                <p class="view-subtitle">
+                  Step-by-step autonomous disaster intelligence pipeline linking computer vision, structural assessment, NavIC geospatial routing, triage, and dispatch planning.
+                </p>
+              </div>
+              <div class="view-header-actions">
+                <button type="button" class="btn btn-primary" id="executeWorkflowBtn" aria-label="Execute 5-Agent Collaborative Workflow">
+                  <i data-lucide="play" aria-hidden="true"></i>
+                  <span>Execute Agentic Workflow</span>
+                </button>
+                <button type="button" class="btn btn-ghost" id="resetAgentsBtn" aria-label="Reset 5-Agent Pipeline">
+                  <i data-lucide="refresh-cw" aria-hidden="true"></i>
+                  <span>Reset Pipeline</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Pipeline Progress Strip with aria-live="polite" -->
+            <section class="panel pipeline-status-panel" aria-live="polite" aria-atomic="true">
+              <div class="pipeline-meta-row">
+                <div>
+                  <span class="kpi-label">Workflow Orchestration Status</span>
+                  <div class="pipeline-status-text" id="pipelineSummaryText">
+                    Ready — Click "Execute Agentic Workflow" to run all 5 collaborative agents sequentially.
+                  </div>
+                </div>
+                <span class="mono meta-inline" id="pipelineTimestamp">Last run: Never</span>
+              </div>
+              <div class="pipeline-progress-track" aria-hidden="true">
+                <div class="pipeline-progress-fill" id="pipelineProgressFill" style="width: 0%"></div>
+              </div>
+            </section>
+
+            <!-- 5 Agent Cards Container -->
+            <div class="agent-grid" id="agentGrid" data-testid="agent-pipeline-grid"></div>
+          </section>
+
+          <!-- ==================== VIEW 6: RESPONSE & EXPORT ==================== -->
+          <section class="view-panel" id="view-response" role="tabpanel" aria-label="Emergency Response Planner and Exports">
+            <div class="view-header">
+              <div>
+                <h1 class="view-title">Emergency Response Planner &amp; Exports</h1>
+                <p class="view-subtitle">
+                  Explainable sector dispatch recommendations and real RFC-7946 GeoJSON / RFC-4180 CSV operational exports.
+                </p>
+              </div>
+              <div class="view-header-actions">
+                <button type="button" class="btn btn-primary" id="downloadGeoJsonBtn">
+                  <i data-lucide="download" aria-hidden="true"></i>
+                  <span>Download GeoJSON (.geojson)</span>
+                </button>
+                <button type="button" class="btn btn-secondary" id="downloadCsvBtn">
+                  <i data-lucide="file-spreadsheet" aria-hidden="true"></i>
+                  <span>Download CSV (.csv)</span>
+                </button>
+                <button type="button" class="btn btn-ghost" id="toggleExportPreviewBtn">
+                  <i data-lucide="code-2" aria-hidden="true"></i>
+                  <span>Inspect Payload</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Simulated Disclaimer Strip -->
+            <div class="notice-strip">
+              <i data-lucide="info" aria-hidden="true"></i>
+              <span>
+                All deployment priorities, team assignments, and facility capacities below are explicitly tagged <strong>[SIMULATED RECOMMENDATION]</strong> for rapid decision-support training and must be validated by incident commanders before field dispatch.
+              </span>
+            </div>
+
+            <!-- Priority Actionable Response Cards -->
+            <div class="response-grid" id="responseCardsGrid" data-testid="response-cards-grid"></div>
+
+            <!-- Inspectable Export Payload Drawer -->
+            <section class="panel export-preview-panel hidden" id="exportPreviewPanel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Live Export Payload Inspector</h2>
+                  <p class="panel-desc">Exact bytes written on one-click file download</p>
+                </div>
+                <div class="segmented-control" role="group" aria-label="Export preview format">
+                  <button type="button" class="seg-btn active" data-preview-fmt="geojson">GeoJSON</button>
+                  <button type="button" class="seg-btn" data-preview-fmt="csv">CSV</button>
+                </div>
+              </div>
+              <pre class="code-preview mono" id="exportCodePreview"></pre>
+            </section>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Self-Diagnostics Unit & Integration Test Results Modal -->
+    <dialog
+      id="diagnosticsModal"
+      class="diag-modal"
+      aria-labelledby="diagnosticsModalTitle"
+      aria-describedby="diagnosticsModalSummary"
+    >
+      <div class="diag-modal-inner">
+        <div class="diag-modal-header">
+          <div>
+            <h2 id="diagnosticsModalTitle" class="panel-title">DISASTERX AI Self-Diagnostics Report</h2>
+            <p id="diagnosticsModalSummary" class="panel-desc">Automated unit &amp; integration assertions across NavIC, Security, Exports, Agents, and Persistence</p>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            id="closeDiagnosticsBtn"
+            aria-label="Close self-diagnostics dialog"
+          >
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="diag-kpi-strip" id="diagKpiStrip" aria-live="polite"></div>
+
+        <div class="diag-results-list" id="diagResultsList" role="list" aria-label="Diagnostic test results"></div>
+
+        <div class="diag-modal-footer">
+          <span class="meta-inline mono">CLI equivalent: window.runDisasterXTests() · node --test tests/suite.test.js</span>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="rerunDiagnosticsBtn" aria-label="Re-run all self-diagnostic tests">
+              <i data-lucide="refresh-cw" aria-hidden="true"></i>
+              <span>Re-run Suite</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="closeDiagnosticsFooterBtn" aria-label="Close diagnostics modal">
+              <span>Done</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/script.js"></script>
+  </body>
+</html>
