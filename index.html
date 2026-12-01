@@ -14,6 +14,10 @@
       content="Offline-ready tactical command centre for multi-temporal imagery comparison, AI edge vision, live UAV georeferencing, GIS mapping, and 5-agent emergency response planning."
     />
     <meta property="og:type" content="website" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.tile.openstreetmap.org; media-src 'self' blob: data:; connect-src 'self' https://*.tile.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -420,19 +424,24 @@
               <article class="panel upload-card" data-upload-slot="geoCsv">
                 <div class="upload-head">
                   <div>
-                    <h2 class="panel-title">4. Geospatial CSV Records</h2>
-                    <p class="panel-desc">Structured detections with lat/lon columns (.csv)</p>
+                    <h2 class="panel-title">4. Geospatial CSV / GeoJSON</h2>
+                    <p class="panel-desc">Structured detections with lat/lon (.csv, .geojson, .json &lt;= 5 MB)</p>
                   </div>
                   <span class="status-tag" id="geoCsvBadge">EMPTY</span>
                 </div>
                 <div class="upload-preview upload-preview-csv" id="geoCsvPreview">
-                  <span class="preview-placeholder">Columns: id, class, confidence, lat, lon, damage_tier, sector</span>
+                  <span class="preview-placeholder">CSV columns: id, class, confidence, lat, lon · or RFC-7946 GeoJSON</span>
                 </div>
-                <div class="upload-meta mono" id="geoCsvMeta">Awaiting .csv file</div>
+                <div class="upload-meta mono" id="geoCsvMeta">Awaiting .csv / .geojson file (&lt;= 5 MB)</div>
                 <label class="file-trigger btn btn-secondary btn-sm">
                   <i data-lucide="file-up" aria-hidden="true"></i>
-                  <span>Import Geospatial CSV</span>
-                  <input type="file" id="geoCsvInput" accept=".csv,text/csv" class="sr-only" />
+                  <span>Import Geospatial CSV / GeoJSON</span>
+                  <input
+                    type="file"
+                    id="geoCsvInput"
+                    accept=".csv,.geojson,.json,text/csv,application/json,application/geo+json"
+                    class="sr-only"
+                  />
                 </label>
               </article>
             </div>
